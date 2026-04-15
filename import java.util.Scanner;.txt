@@ -1,0 +1,265 @@
+import java.util.Scanner;
+public class AttendanceSystemChecker {
+static Scanner group_3 = new Scanner(System.in);
+static String[] students = {"Aceron", "Cabaneros", "Dacut", "Espinosa", "Japos", "Parami"};
+static char[][][] attendance = new char[students.length][4][31];
+public static void main(String[] args) {
+String validUser = "teacher";
+String validPass = "12345";
+int attempts = 3;
+while (attempts > 0) {
+System.out.print("Username: ");
+String user = group_3.nextLine();
+System.out.print("Password: ");
+String pass = group_3.nextLine();
+if (user.equals(validUser) && pass.equals(validPass)) {
+System.out.println("Login successful!\n");
+break;
+} else {
+attempts--;
+System.out.println("Invalid credentials. Attempts left: " + attempts);
+if (attempts == 0) {
+System.out.println("Too many failed attempts. Exiting...");
+return;
+}
+}
+}
+for (int i = 0; i < students.length; i++) {
+for (int m = 0; m < 4; m++) {
+for (int d = 0; d < 31; d++) {
+attendance[i][m][d] = '-';
+}
+}
+}
+while (true) {
+System.out.println("\n--- Classroom Attendance System ---");
+System.out.println("1. Mark Attendance");
+System.out.println("2. View All Attendance");
+System.out.println("3. Search Student Record");
+System.out.println("4. Attendance Percentage Report");
+System.out.println("5. Edit Attendance");
+System.out.println("6. Exit");
+System.out.print("Choose option: ");
+String input = group_3.nextLine();
+if (input.isEmpty()) {
+System.out.println("Invalid input. You must type a number.");
+continue;
+}
+int choice;
+try {
+choice = Integer.parseInt(input);
+} catch (NumberFormatException e) {
+System.out.println("Invalid input. Please enter a number.");
+continue;
+}
+switch (choice) {
+case 1: markAttendance(); break;
+case 2: viewAllAttendance(); break;
+case 3: searchStudent(); break;
+case 4: percentageReport(); break;
+case 5: editAttendance(); break;
+case 6:
+System.out.println("Goodbye!");
+return;
+default:
+System.out.println("Invalid choice.");
+}
+}
+}
+static int getMonth() {
+while (true) {
+System.out.print("Enter month number (1-4) or A to go back: ");
+String input = group_3.nextLine();
+if (input.isEmpty()) {
+System.out.println("You pressed Enter without typing. Please enter a valid month or 'A' to go back.");
+continue;
+}
+if (input.equalsIgnoreCase("A")) return -1;
+try {
+int month = Integer.parseInt(input);
+if (month >= 1 && month <= 4) return month - 1;
+else System.out.println("Month must be between 1 and 4.");
+} catch (Exception e) {
+System.out.println("Invalid input. Enter number or A.");
+}
+}
+}
+static int getDay() {
+while (true) {
+System.out.print("Enter day (1-31) or A to go back: ");
+String input = group_3.nextLine();
+if (input.isEmpty()) {
+System.out.println("You pressed Enter without typing. Please enter a valid day or 'A' to go back.");
+continue;
+}
+if (input.equalsIgnoreCase("A")) return -1;
+try {
+int day = Integer.parseInt(input);
+if (day >= 1 && day <= 31) return day - 1;
+else System.out.println("Day must be between 1 and 31.");
+} catch (Exception e) {
+System.out.println("Invalid input. Enter number or A.");
+}
+}
+}
+static void markAttendance() {
+int month = getMonth();
+if (month == -1) return;
+int day = getDay();
+if (day == -1) return;
+for (int i = 0; i < students.length; i++) {
+while (true) {
+System.out.print("Status for " + students[i] + " (P/A/L): ");
+String s = group_3.nextLine().toUpperCase();
+if (s.length() == 1 && (s.equals("P") || s.equals("A") || s.equals("L"))) {
+attendance[i][month][day] = s.charAt(0);
+break;
+} else {
+System.out.println("Invalid input. Please type only one letter: P, A, or L.");
+}
+}
+}
+System.out.println("Attendance recorded for Month " + (month + 1) + ", Day " + (day + 1));
+}
+static void viewAllAttendance() {
+System.out.println("\n--- Full Attendance Record ---");
+for (int i = 0; i < students.length; i++) {
+System.out.println(students[i] + ":");
+for (int m = 0; m < 4; m++) {
+System.out.print(" Month " + (m + 1) + ": ");
+for (int d = 0; d < 31; d++) {
+if (attendance[i][m][d] == 'P' || attendance[i][m][d] == 'A' || attendance[i][m][d] == 'L') {
+System.out.print("[Day " + (d + 1) + " = " + attendance[i][m][d] + "] ");
+}
+}
+System.out.println();
+}
+}
+}
+static void searchStudent() {
+while (true) {
+System.out.print("Enter student name or A to go back: ");
+String name = group_3.nextLine();
+if (name.equalsIgnoreCase("A")) return;
+if (name.isEmpty()) {
+System.out.println("Invalid input. Please type a student name or A to go back.");
+continue;
+}
+boolean found = false;
+for (int i = 0; i < students.length; i++) {
+if (students[i].equalsIgnoreCase(name)) {
+System.out.println("\nAttendance record for " + students[i] + ":");
+for (int m = 0; m < 4; m++) {
+System.out.print(" Month " + (m + 1) + ": ");
+for (int d = 0; d < 31; d++) {
+if (attendance[i][m][d] != '-') {
+System.out.print("[Day " + (d + 1) + " = " + attendance[i][m][d] + "] ");
+}
+}
+System.out.println();
+}
+found = true;
+break;
+}
+}
+if (!found) {
+System.out.println("Student not found. Try again or type A to go back.");
+} else return;
+}
+}
+static void percentageReport() {
+System.out.println("\n--- Attendance Percentage Report ---");
+System.out.println("1. Monthly Report");
+System.out.println("2. Overall Report");
+System.out.print("Choose report type: ");
+String input = group_3.nextLine();
+if (input.equals("1")) {
+int month = getMonth();
+if (month == -1) return;
+System.out.println("\n--- Monthly Attendance Report (Month " + (month + 1) + ") ---");
+for (int i = 0; i < students.length; i++) {
+double score = 0;
+int markedDays = 0;
+for (int d = 0; d < 31; d++) {
+if (attendance[i][month][d] == 'P') {
+score += 1.0;
+markedDays++;
+} else if (attendance[i][month][d] == 'L') {
+score += 0.8;
+markedDays++;
+} else if (attendance[i][month][d] == 'A') {
+markedDays++;
+}
+}
+double pct = markedDays > 0 ? (score / markedDays) * 100 : 0;
+System.out.println(students[i] + ": " + String.format("%.2f", pct) + "%");
+}
+} else if (input.equals("2")) {
+System.out.println("\n--- Overall Attendance Report ---");
+for (int i = 0; i < students.length; i++) {
+double score = 0;
+int markedDays = 0;
+for (int m = 0; m < 4; m++) {
+for (int d = 0; d < 31; d++) {
+if (attendance[i][m][d] == 'P') {
+score += 1.0;
+markedDays++;
+} else if (attendance[i][m][d] == 'L') {
+score += 0.8;
+markedDays++;
+} else if (attendance[i][m][d] == 'A') {
+markedDays++;
+}
+}
+}
+double pct = markedDays > 0 ? (score / markedDays) * 100 : 0;
+System.out.println(students[i] + ": " + String.format("%.2f", pct) + "%");
+}
+} else {
+System.out.println("Invalid choice. Please enter 1 or 2.");
+}
+}
+static void editAttendance() {
+while (true) {
+System.out.print("Enter student name or A to go back: ");
+String name = group_3.nextLine();
+if (name.isEmpty()) {
+System.out.println("Invalid input. Please enter a student name or 'A' to go back.");
+continue;
+}
+if (name.equalsIgnoreCase("A")) return;
+boolean found = false;
+for (int i = 0; i < students.length; i++) {
+if (students[i].equalsIgnoreCase(name)) {
+found = true;
+int month = getMonth();
+if (month == -1) return;
+int day = getDay();
+if (day == -1) return;
+if (attendance[i][month][day] == '-') {
+System.out.println("No attendance record found for this day.");
+return;
+}
+System.out.println("Current status: " + attendance[i][month][day]);
+System.out.print("Enter new status (P/A/L): ");
+String s = group_3.nextLine().toUpperCase();
+if (s.length() == 1 && "PAL".contains(s)) {
+System.out.print("Are you sure you want to change to " + s + "? (Y/N): ");
+String confirm = group_3.nextLine().toUpperCase();
+if (confirm.equals("Y")) {
+attendance[i][month][day] = s.charAt(0);
+System.out.println("Updated.");
+} else {
+System.out.println("Edit cancelled.");
+}
+} else {
+System.out.println("Invalid status. Please enter P, A, or L.");
+}
+break;
+}
+}
+if (!found) {
+System.out.println("Student not found. Try again.");
+}
+}
+}}

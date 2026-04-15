@@ -1,0 +1,3 @@
+pag remove- rm -rf ~/cron-backup
+
+Minute 1 
